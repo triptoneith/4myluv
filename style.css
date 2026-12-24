@@ -1,0 +1,284 @@
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  min-height: 100vh;
+  background: #d9c7b8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: sans-serif;
+  overflow: hidden;
+  user-select: none;
+}
+
+.card-stage {
+  position: relative;
+  width: min(100vw, 2192px);
+  aspect-ratio: 2192 / 1218;
+  background: #f6eadf;
+  overflow: hidden;
+}
+
+.layer, .part {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* ==== ПОРЯДОК СЛОЁВ ==== */
+.envelope-back   { z-index: 1; }
+.letter-wrap     { z-index: 2; }
+.chibi           { z-index: 3; }
+.envelope-front  { z-index: 4; }
+.letter-top-wrap { z-index: 6; }
+
+/* ==== ПЕРСОНАЖИ ==== */
+.chibi {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 70%;
+  transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+  pointer-events: none;
+  cursor: grab;
+  touch-action: none;
+}
+
+.chibi::before {
+  content: "";
+  position: absolute;
+  left: 38%;
+  top: 22%;
+  width: 24%;
+  height: 52%;
+  pointer-events: auto;
+  cursor: grab;
+}
+
+.chibi:active::before { cursor: grabbing; }
+
+/* Наклоны + опущены на 10%, сдвинуты к центру */
+.chibi-nate {
+  transform: translate(-6%, 10%) scale(0.86) rotate(-9deg);
+}
+.chibi-david {
+  transform: translate(6%, 10%) scale(0.86) rotate(9deg);
+}
+
+.chibi.dragging {
+  transition: none;
+}
+
+/* ==== ПИСЬМО-ПОДЛОЖКА (list1) ==== */
+.letter-wrap {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.letter-list1 {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 0.5s ease, transform 0.75s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.card-stage.state-open .letter-list1 {
+  opacity: 0;
+  transform: translateY(30%) scale(0.98);
+}
+
+/* ==== ЛИСТ 2 ПОВЕРХ ВСЕГО ==== */
+.letter-top-wrap {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+/* ==== ПЕЧАТЬ (часть передней стенки) ==== */
+.stamp {
+  z-index: 5; /* поверх конверта, но под list2 (у него z-index 6) */
+}
+
+.letter-list2-top {
+  opacity: 0;
+  transform: translateY(30%);
+  transition: opacity 0.5s ease, transform 0.75s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.card-stage.state-open .letter-list2-top {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ==== ГЛАЗА ==== */
+.face-closed { opacity: 0; transition: opacity 0.25s ease; }
+.face-normal { opacity: 1; transition: opacity 0.25s ease; }
+
+.chibi.petted .face-normal { opacity: 0; }
+.chibi.petted .face-closed { opacity: 1; }
+
+/* ==== СЕРДЕЧКИ ВНУТРИ ПЕРСОНАЖА ==== */
+.hearts-part {
+  opacity: 0;
+  transform: translateY(10px) scale(0.96);
+  transition: opacity 0.4s ease, transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.chibi.petted .hearts-part {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+/* ==== ЧЁЛКА: в покое ==== */
+.bangs {
+  transform-origin: 50% 30%;
+  animation: bangsSway 3.2s ease-in-out infinite;
+}
+@keyframes bangsSway {
+  0%, 100% { transform: rotate(-2.5deg); }
+  50%      { transform: rotate(2.5deg); }
+}
+
+/* ==== ЧЁЛКА: при поднятии/перетаскивании — плавнее и чуть шире ==== */
+.chibi.petted .bangs,
+.chibi.dragging .bangs {
+  animation: bangsFlail 2.4s ease-in-out infinite;
+}
+@keyframes bangsFlail {
+  0%, 100% { transform: rotate(-3.5deg); }
+  50%      { transform: rotate(3.5deg); }
+}
+
+/* Передние волосы */
+.fronthair {
+  transform-origin: 50% 35%;
+  animation: frontHairSway 3.6s ease-in-out infinite;
+}
+@keyframes frontHairSway {
+  0%, 100% { transform: rotate(-0.7deg); }
+  50%      { transform: rotate(0.7deg); }
+}
+
+.scarf {
+  transform-origin: 50% 40%;
+  animation: scarfSway 3.8s ease-in-out infinite;
+}
+@keyframes scarfSway {
+  0%, 100% { transform: rotate(-1deg) translateY(0); }
+  50%      { transform: rotate(1deg) translateY(1px); }
+}
+
+/* ============================================================
+   РУКИ — ПО ЧАСОВОЙ СТРЕЛКЕ, СИНХРОННО
+   ============================================================ */
+.arm-l {
+  transform-origin: 50% 25%;
+  animation: armSwayL 2.8s ease-in-out infinite;
+}
+.arm-r {
+  transform-origin: 50% 25%;
+  animation: armSwayR 2.8s ease-in-out infinite;
+}
+@keyframes armSwayL {
+  0%, 100% { transform: rotate(-1.5deg); }
+  50%      { transform: rotate(1.5deg); }
+}
+@keyframes armSwayR {
+  0%, 100% { transform: rotate(1.5deg); }
+  50%      { transform: rotate(-1.5deg); }
+}
+
+/* Лёгкое «дыхание» тела (fronthair исключён) */
+.body, .face, .backhair {
+  animation: bodyBreath 4s ease-in-out infinite;
+}
+@keyframes bodyBreath {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-1px); }
+}
+
+/* ==== АКТИВНАЯ АНИМАЦИЯ ПРИ ПОДНЯТИИ ==== */
+.chibi.petted .arm-l,
+.chibi.dragging .arm-l {
+  animation: armFlailL 0.45s ease-in-out infinite;
+}
+.chibi.petted .arm-r,
+.chibi.dragging .arm-r {
+  animation: armFlailR 0.45s ease-in-out infinite;
+}
+.chibi.petted .leg-l,
+.chibi.dragging .leg-l {
+  animation: legFlailL 0.4s ease-in-out infinite;
+}
+.chibi.petted .leg-r,
+.chibi.dragging .leg-r {
+  animation: legFlailR 0.4s ease-in-out infinite;
+}
+/* ==== ДЕКОР ФОНА ==== */
+.decor-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0; /* позади конверта */
+  pointer-events: none;
+}
+
+.decor {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Лёгкое покачивание вверх-вниз */
+.decor-left {
+  animation: decorFloatL 4.2s ease-in-out infinite;
+}
+.decor-middle {
+  animation: decorFloatM 5.0s ease-in-out infinite;
+}
+.decor-right {
+  animation: decorFloatR 4.6s ease-in-out infinite;
+}
+
+@keyframes decorFloatL {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-8px); }
+}
+@keyframes decorFloatM {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-6px); }
+}
+@keyframes decorFloatR {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-10px); }
+}
+
+
+@keyframes armFlailL {
+  0%, 100% { transform: rotate(-3deg); }
+  50%      { transform: rotate(3deg); }
+}
+@keyframes armFlailR {
+  0%, 100% { transform: rotate(3deg); }
+  50%      { transform: rotate(-3deg); }
+}
+@keyframes legFlailL {
+  0%, 100% { transform: rotate(-6deg); }
+  50%      { transform: rotate(6deg); }
+}
+@keyframes legFlailR {
+  0%, 100% { transform: rotate(6deg); }
+  50%      { transform: rotate(-6deg); }
+}
