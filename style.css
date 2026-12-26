@@ -1,0 +1,371 @@
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  min-height: 100vh;
+  background: #d9c7b8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: sans-serif;
+  overflow: hidden;
+  user-select: none;
+}
+
+.card-stage {
+  position: relative;
+  width: min(100vw, 2192px);
+  aspect-ratio: 2192 / 1218;
+  background: #f6eadf;
+  overflow: hidden;
+}
+
+.layer, .part {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+}
+
+
+.envelope-back   { z-index: 1; }
+.letter-wrap     { z-index: 2; }
+.chibi           { z-index: 3; }
+.envelope-front  { z-index: 4; }
+.letter-top-wrap { z-index: 6; }
+
+
+.chibi {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 70%;
+  transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+  pointer-events: none;
+  cursor: grab;
+  touch-action: none;
+}
+
+.chibi::before {
+  content: "";
+  position: absolute;
+  left: 38%;
+  top: 22%;
+  width: 24%;
+  height: 52%;
+  pointer-events: auto;
+  cursor: grab;
+}
+
+.chibi:active::before { cursor: grabbing; }
+
+
+.chibi-nate {
+  transform: translate(-6%, 10%) scale(0.86) rotate(-9deg);
+}
+.chibi-david {
+  transform: translate(6%, 10%) scale(0.86) rotate(9deg);
+}
+
+.chibi.dragging {
+  transition: none;
+}
+
+
+.letter-wrap {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.letter-list1 {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 0.5s ease, transform 0.75s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.card-stage.state-open .letter-list1 {
+  opacity: 0;
+  transform: translateY(30%) scale(0.98);
+}
+
+
+.letter-top-wrap {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.stamp {
+  z-index: 5; 
+}
+
+.letter-list2-top {
+  opacity: 0;
+  transform: translateY(30%);
+  transition: opacity 0.5s ease, transform 0.75s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.card-stage.state-open .letter-list2-top {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+
+.face-closed { opacity: 0; transition: opacity 0.25s ease; }
+.face-normal { opacity: 1; transition: opacity 0.25s ease; }
+
+.chibi.petted .face-normal { opacity: 0; }
+.chibi.petted .face-closed { opacity: 1; }
+
+
+.hearts-part {
+  opacity: 0;
+  transform: translateY(10px) scale(0.96);
+  transition: opacity 0.4s ease, transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.chibi.petted .hearts-part {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+
+.bangs {
+  transform-origin: 50% 30%;
+  animation: bangsSway 3.2s ease-in-out infinite;
+}
+@keyframes bangsSway {
+  0%, 100% { transform: rotate(-2.5deg); }
+  50%      { transform: rotate(2.5deg); }
+}
+
+
+.chibi.petted .bangs,
+.chibi.dragging .bangs {
+  animation: bangsFlail 2.4s ease-in-out infinite;
+}
+@keyframes bangsFlail {
+  0%, 100% { transform: rotate(-3.5deg); }
+  50%      { transform: rotate(3.5deg); }
+}
+
+
+.fronthair {
+  transform-origin: 50% 35%;
+  animation: frontHairSway 3.6s ease-in-out infinite;
+}
+@keyframes frontHairSway {
+  0%, 100% { transform: rotate(-0.7deg); }
+  50%      { transform: rotate(0.7deg); }
+}
+
+.scarf {
+  transform-origin: 50% 40%;
+  animation: scarfSway 3.8s ease-in-out infinite;
+}
+@keyframes scarfSway {
+  0%, 100% { transform: rotate(-1deg) translateY(0); }
+  50%      { transform: rotate(1deg) translateY(1px); }
+}
+
+
+.arm-l {
+  transform-origin: 50% 25%;
+  animation: armSwayL 2.8s ease-in-out infinite;
+}
+.arm-r {
+  transform-origin: 50% 25%;
+  animation: armSwayR 2.8s ease-in-out infinite;
+}
+@keyframes armSwayL {
+  0%, 100% { transform: rotate(-1.5deg); }
+  50%      { transform: rotate(1.5deg); }
+}
+@keyframes armSwayR {
+  0%, 100% { transform: rotate(1.5deg); }
+  50%      { transform: rotate(-1.5deg); }
+}
+
+
+.body, .face, .backhair {
+  animation: bodyBreath 4s ease-in-out infinite;
+}
+@keyframes bodyBreath {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-1px); }
+}
+
+
+.chibi.petted .arm-l,
+.chibi.dragging .arm-l {
+  animation: armFlailL 0.45s ease-in-out infinite;
+}
+.chibi.petted .arm-r,
+.chibi.dragging .arm-r {
+  animation: armFlailR 0.45s ease-in-out infinite;
+}
+.chibi.petted .leg-l,
+.chibi.dragging .leg-l {
+  animation: legFlailL 0.4s ease-in-out infinite;
+}
+.chibi.petted .leg-r,
+.chibi.dragging .leg-r {
+  animation: legFlailR 0.4s ease-in-out infinite;
+}
+
+.decor-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0; 
+  pointer-events: none;
+}
+
+.decor {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+}
+
+
+.decor-left {
+  animation: decorFloatL 4.2s ease-in-out infinite;
+}
+.decor-middle {
+  animation: decorFloatM 5.0s ease-in-out infinite;
+}
+.decor-right {
+  animation: decorFloatR 4.6s ease-in-out infinite;
+}
+
+
+.gift-wrap {
+  position: absolute;
+  right: 6%;       
+  bottom: 4%;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+}
+
+.gift-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  pointer-events: auto;
+  display: block;
+  transform-origin: 50% 50%;
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.gift-btn:hover { transform: scale(1.06) rotate(-2deg); }
+.gift-btn:active { transform: scale(0.94) rotate(2deg); }
+
+.gift-btn.pressed {
+  animation: giftPress 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes giftPress {
+  0%   { transform: scale(1) rotate(0deg); }
+  30%  { transform: scale(0.9) rotate(-4deg); }
+  60%  { transform: scale(1.08) rotate(3deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+
+
+.gift-img {
+  display: block;
+  width: auto;
+  height: auto;
+  transform: scale(0.8);
+  transform-origin: center bottom; 
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+
+.gift-code {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%) translateY(8px) scale(0.9);
+  opacity: 0;
+  pointer-events: none;
+  background: #ffffff;
+  color: #111111;
+  font-family: 'Courier New', monospace;
+  font-weight: 700;
+  font-size: clamp(14px, 1.3vw, 22px);
+  letter-spacing: 0.06em;
+  padding: 10px 16px;
+  border-radius: 10px;
+  border: 2px solid #111111;
+  box-shadow: 4px 4px 0 #111111;
+  white-space: nowrap;
+  transition: opacity 0.3s ease, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  z-index: 21;
+}
+
+.gift-code.visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(-4px) scale(1);
+  pointer-events: auto;
+}
+
+.gift-code::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 6px solid transparent;
+  border-top-color: #111111;
+}
+
+@keyframes decorFloatL {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-8px); }
+}
+@keyframes decorFloatM {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-6px); }
+}
+@keyframes decorFloatR {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-10px); }
+}
+
+
+@keyframes armFlailL {
+  0%, 100% { transform: rotate(-3deg); }
+  50%      { transform: rotate(3deg); }
+}
+@keyframes armFlailR {
+  0%, 100% { transform: rotate(3deg); }
+  50%      { transform: rotate(-3deg); }
+}
+@keyframes legFlailL {
+  0%, 100% { transform: rotate(-6deg); }
+  50%      { transform: rotate(6deg); }
+}
+@keyframes legFlailR {
+  0%, 100% { transform: rotate(6deg); }
+  50%      { transform: rotate(-6deg); }
+}
